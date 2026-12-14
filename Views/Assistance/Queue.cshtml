@@ -1,0 +1,48 @@
+@model List<InternTrack.Models.AssistanceRequest>
+
+@{
+    ViewData["Title"] = "Help Requests";
+}
+
+<partial name="_TabsPlacement" />
+
+<h2 class="page-title">Help Requests</h2>
+<p class="page-subtitle">Students who cannot find a company.</p>
+
+<div class="neo-card">
+    <div class="table-container">
+        <table class="table">
+            <thead><tr><th>Student</th><th>Notes</th><th>Status</th><th>Recommendations</th><th>Action</th></tr></thead>
+            <tbody>
+                @foreach (var request in Model)
+                {
+                    <tr>
+                        <td>@request.Student?.FullName <div class="stat-label">@request.Student?.Course?.Name</div></td>
+                        <td>@(string.IsNullOrEmpty(request.Notes) ? "-" : request.Notes)</td>
+                        <td><span class="status status-@request.Status.ToLower()">@request.Status</span></td>
+                        <td>
+                            @foreach (var r in request.Recommendations)
+                            {
+                                <div class="d-flex align-items-center gap-2 mb-1">
+                                    <span>@r.Company?.Name</span>
+                                    <span class="status status-@r.Status.ToLower()">@r.Status</span>
+                                    @if (r.Status == "Applied")
+                                    {
+                                        <form asp-action="Confirm" asp-route-id="@r.Id" method="post">
+                                            <button type="submit" class="btn btn-sm btn-main">Confirm</button>
+                                        </form>
+                                    }
+                                </div>
+                            }
+                        </td>
+                        <td><a asp-action="Recommend" asp-route-id="@request.Id" class="btn btn-sm btn-soft">Recommend</a></td>
+                    </tr>
+                }
+                @if (!Model.Any())
+                {
+                    <tr><td colspan="5" class="text-center py-4">No open requests.</td></tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

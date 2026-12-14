@@ -1,0 +1,217 @@
+﻿@model InternTrack.ViewModels.DashboardViewModel
+
+@{
+    ViewData["Title"] = "Dashboard";
+    var firstName = (User.Identity?.Name ?? string.Empty).Split(' ')[0];
+}
+
+@if (User.IsInRole(Roles.Student))
+{
+    <!-- ================= STUDENT DASHBOARD ================= -->
+    <div class="page-eyebrow">My internship</div>
+    <h2 class="page-title">Welcome back, @firstName</h2>
+    <p class="page-subtitle">Track your company, requirements, and hours.</p>
+
+    <div class="row g-4 mb-4">
+        <div class="col-md-4">
+            <div class="stat-card">
+                <div class="stat-label">Company Proposal</div>
+                @if (Model.LatestProposal != null)
+                {
+                    <div class="fw-bold">@Model.LatestProposal.CompanyName</div>
+                    <span class="status status-@Model.LatestProposal.Status.ToLower()">@Model.LatestProposal.Status</span>
+                    @if (!string.IsNullOrEmpty(Model.LatestProposal.Remarks))
+                    {
+                        <div class="stat-label mt-2">Remarks: @Model.LatestProposal.Remarks</div>
+                    }
+                }
+                else
+                {
+                    <div class="stat-label">No proposal yet.</div>
+                    <a asp-controller="Proposals" asp-action="Create" class="btn btn-sm btn-main mt-2">Propose a Company</a>
+                    <a asp-controller="Assistance" asp-action="Index" class="btn btn-sm btn-soft mt-2">I need help</a>
+                }
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="stat-card">
+                <div class="stat-label">Placement</div>
+                @if (Model.Deployment != null)
+                {
+                    <div class="fw-bold">@Model.Deployment.Company?.Name</div>
+                    <div class="stat-label">Source: @Model.Deployment.Source</div>
+                    <div class="stat-label">Supervisor: @(Model.Deployment.Supervisor?.FullName ?? "not assigned yet")</div>
+                    <span class="status status-@Model.Deployment.Status.ToLower()">@Model.Deployment.Status</span>
+                }
+                else
+                {
+                    <div class="stat-label">You are not deployed yet.</div>
+                }
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="stat-card">
+                <div class="stat-label">Requirements Approved</div>
+                <div class="stat-number">@Model.ApprovedRequirements / @RequirementTypes.All.Length</div>
+                <a asp-controller="Requirements" asp-action="Index">Open requirements</a>
+            </div>
+        </div>
+    </div>
+
+    @if (Model.Attendance != null)
+    {
+        <div class="neo-card">
+            <h5 class="page-title">Hours Progress</h5>
+            <div class="progress mb-2">
+                <div class="progress-bar" style="width: @(Model.Attendance.Percent)%"></div>
+            </div>
+            <div class="stat-label">
+                @Model.Attendance.TotalHours.ToString("N2") of @Model.Attendance.Deployment.RequiredHours hours
+                (@Model.Attendance.Percent%) &middot;
+                Today: @Model.Attendance.TodayHours.ToString("N2") &middot;
+                This week: @Model.Attendance.WeekHours.ToString("N2")
+            </div>
+            <div class="stat-label mt-2">
+                Record your work hours manually from the Attendance page.
+            </div>
+            <a asp-controller="Attendance" asp-action="Index" class="btn btn-sm btn-main mt-2">Open Attendance</a>
+        </div>
+    }
+}
+else if (User.IsInRole(Roles.Supervisor))
+{
+    <!-- ================= SUPERVISOR DASHBOARD ================= -->
+    <div class="page-eyebrow">Company supervisor</div>
+    <h2 class="page-title">Hello, @firstName</h2>
+    <p class="page-subtitle">Monitor your assigned interns and the tasks waiting for you.</p>
+
+    <div class="row g-4 mb-4">
+        <div class="col-md-4"><div class="stat-card"><div class="stat-label">My Interns</div><div class="stat-number">@Model.Interns.Count</div></div></div>
+        <div class="col-md-4"><div class="stat-card"><div class="stat-label">Pending Corrections</div><div class="stat-number">@Model.PendingCorrections</div></div></div>
+        <div class="col-md-4"><div class="stat-card"><div class="stat-label">Reports to Review</div><div class="stat-number">@Model.PendingReports</div></div></div>
+    </div>
+
+    <div class="neo-card">
+        <h5 class="page-title">Interns and Hours</h5>
+        <div class="table-container">
+            <table class="table">
+                <thead><tr><th>Intern</th><th>Hours</th><th style="width: 35%">Progress</th></tr></thead>
+                <tbody>
+                    @foreach (var intern in Model.Interns)
+                    {
+                        <tr>
+                            <td>@intern.Deployment.Student?.FullName</td>
+                            <td>@intern.TotalHours.ToString("N2") / @intern.Deployment.RequiredHours</td>
+                            <td>
+                                <div class="progress"><div class="progress-bar" style="width: @(intern.Percent)%"></div></div>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+}
+else
+{
+    <!-- ============ COORDINATOR / ADMINISTRATOR DASHBOARD ============ -->
+    <div class="page-eyebrow">OJT program</div>
+    <h2 class="page-title">Welcome, @firstName</h2>
+    <p class="page-subtitle">Monitor proposals, placements, attendance, MOAs, and evaluations.</p>
+
+    <div class="row g-4 mb-4">
+        <div class="col-md-4 col-lg-2"><div class="stat-card"><div class="stat-label">Students</div><div class="stat-number">@Model.TotalStudents</div></div></div>
+        <div class="col-md-4 col-lg-2"><div class="stat-card"><div class="stat-label">Unplaced Students</div><div class="stat-number">@Model.StudentsWithoutCompany</div></div></div>
+        <div class="col-md-4 col-lg-2"><div class="stat-card"><div class="stat-label">Pending Proposals</div><div class="stat-number">@Model.PendingProposals</div></div></div>
+        <div class="col-md-4 col-lg-2"><div class="stat-card"><div class="stat-label">Help Requests</div><div class="stat-number">@Model.OpenAssistanceRequests</div></div></div>
+        <div class="col-md-4 col-lg-2"><div class="stat-card"><div class="stat-label">Documents to Review</div><div class="stat-number">@Model.PendingRequirements</div></div></div>
+        <div class="col-md-4 col-lg-2"><div class="stat-card"><div class="stat-label">MOAs to Renew</div><div class="stat-number">@Model.ExpiringMoas.Count</div></div></div>
+    </div>
+
+    <div class="row g-4 mb-4 align-items-stretch dashboard-charts">
+        <div class="col-12 col-md-6"><div class="neo-card h-100 dashboard-chart-card"><h5 class="page-title">Company Proposals per Status</h5><div class="dashboard-chart"><canvas id="proposalsChart"></canvas></div></div></div>
+        <div class="col-12 col-md-6"><div class="neo-card h-100 dashboard-chart-card"><h5 class="page-title">Placements by Source</h5><div class="dashboard-chart"><canvas id="placementsChart"></canvas></div></div></div>
+        <div class="col-12 col-md-6"><div class="neo-card h-100 dashboard-chart-card"><h5 class="page-title">Hours Progress (%)</h5><div class="dashboard-chart"><canvas id="hoursChart"></canvas></div></div></div>
+        <div class="col-12 col-md-6"><div class="neo-card h-100 dashboard-chart-card"><h5 class="page-title">MOA Status</h5><div class="dashboard-chart"><canvas id="moasChart"></canvas></div></div></div>
+        <div class="col-12 col-md-6"><div class="neo-card h-100 dashboard-chart-card"><h5 class="page-title">Requirements</h5><div class="dashboard-chart"><canvas id="requirementsChart"></canvas></div></div></div>
+        <div class="col-12 col-md-6"><div class="neo-card h-100 dashboard-chart-card"><h5 class="page-title">Average Evaluation per Criterion (%)</h5><div class="dashboard-chart"><canvas id="evaluationsChart"></canvas></div></div></div>
+    </div>
+
+    <div class="neo-card">
+        <h5 class="page-title">MOA Alerts</h5>
+        <p class="stat-label">Agreements that are about to expire or already expired.</p>
+        <div class="table-container">
+            <table class="table">
+                <thead><tr><th>Company</th><th>End Date</th><th>Status</th></tr></thead>
+                <tbody>
+                    @foreach (var moa in Model.ExpiringMoas)
+                    {
+                        <tr>
+                            <td><a asp-controller="Companies" asp-action="Details" asp-route-id="@moa.CompanyId">@moa.Company?.Name</a></td>
+                            <td>@moa.EndDate?.ToString("MMM dd, yyyy")</td>
+                            <td><span class="status status-@moa.Status.ToLower()">@moa.Status</span></td>
+                        </tr>
+                    }
+                    @if (!Model.ExpiringMoas.Any())
+                    {
+                        <tr><td colspan="3" class="text-center py-3">No MOA alerts.</td></tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+        <script>
+            const palette = ["#1A3263", "#547792", "#FAB95B", "#C9BFB2", "#2F4B7C", "#D98E2B"];
+
+            // Draw one chart from a series (labels and values)
+            function makeChart(id, type, series, label, isPercent) {
+                const options = {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: { legend: { display: type === "doughnut" } }
+                };
+
+                if (type === "bar") {
+                    options.scales = {
+                        y: {
+                            beginAtZero: true,
+                            max: isPercent ? 100 : undefined,
+                            ticks: { precision: 0 }
+                        }
+                    };
+                }
+
+                new Chart(document.getElementById(id), {
+                    type: type,
+                    data: {
+                        labels: series.labels,
+                        datasets: [{
+                            label: label,
+                            data: series.values,
+                            backgroundColor: palette
+                        }]
+                    },
+                    options: options
+                });
+            }
+
+            // Get the data from the server and draw the six charts
+            async function drawCharts() {
+                const response = await fetch("/Home/Charts");
+                const data = await response.json();
+
+                makeChart("proposalsChart", "doughnut", data.proposals, "Proposals");
+                makeChart("placementsChart", "bar", data.placements, "Students");
+                makeChart("hoursChart", "bar", data.hours, "Progress (%)", true);
+                makeChart("moasChart", "doughnut", data.moas, "MOAs");
+                makeChart("requirementsChart", "bar", data.requirements, "Documents");
+                makeChart("evaluationsChart", "bar", data.evaluationScores, "Average score (%)", true);
+            }
+
+            drawCharts();
+        </script>
+}

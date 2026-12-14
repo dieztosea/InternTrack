@@ -1,0 +1,47 @@
+@model InternTrack.ViewModels.ReportViewModel
+
+@{
+    ViewData["Title"] = Model.Title;
+}
+
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-4">
+    <div>
+        <h2 class="page-title">@Model.Title</h2>
+        <p class="page-subtitle">Generated on @DateTime.Now.ToString("MMM dd, yyyy hh:mm tt")</p>
+    </div>
+    <div class="no-print d-flex gap-2">
+        <button type="button" class="btn btn-main" onclick="window.print()">Print</button>
+        <a asp-action="Show" asp-route-type="@ViewData["Type"]" asp-route-export="csv" class="btn btn-soft">Export to CSV</a>
+        <a asp-action="Index" class="btn btn-soft">Back</a>
+    </div>
+</div>
+
+<div class="neo-card">
+    <div class="table-container">
+        <table class="table">
+            <thead>
+                <tr>
+                    @foreach (var column in Model.Columns)
+                    {
+                        <th>@column</th>
+                    }
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var row in Model.Rows)
+                {
+                    <tr>
+                        @foreach (var cell in row)
+                        {
+                            <td>@cell</td>
+                        }
+                    </tr>
+                }
+                @if (!Model.Rows.Any())
+                {
+                    <tr><td colspan="@Model.Columns.Count" class="text-center py-4">No records.</td></tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

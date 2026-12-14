@@ -1,0 +1,88 @@
+@model InternTrack.ViewModels.StudentListViewModel
+
+@{
+    ViewData["Title"] = "Students";
+}
+
+<h2 class="page-title">Students and Placements</h2>
+<p class="page-subtitle">Find students by name, course, company, or status. Deploy students who have a company.</p>
+
+<div class="neo-card mb-4">
+    <form asp-action="Index" method="get" class="row g-3">
+        <div class="col-md-6">
+            <input type="text" name="searchTerm" value="@Model.SearchTerm"
+                   class="form-control" placeholder="Search student, course, or company..." />
+        </div>
+        <div class="col-md-4">
+            <select name="status" class="form-select">
+                <option value="">All statuses</option>
+                @foreach (var s in new[] { "No Company", "Active", "Completed" })
+                {
+                    <option value="@s" selected="@(Model.Status == s)">@s</option>
+                }
+            </select>
+        </div>
+        <div class="col-md-2 d-grid">
+            <button type="submit" class="btn btn-main">Search</button>
+        </div>
+    </form>
+</div>
+
+<div class="neo-card">
+    <div class="d-flex justify-content-between mb-3">
+        <h5 class="page-title">Students</h5>
+        <span class="badge-main">@Model.Items.Count records</span>
+    </div>
+
+    <div class="table-container">
+        <table class="table">
+            <thead>
+                <tr>
+                    <th>Student</th><th>Course</th><th>Company</th><th>Source</th>
+                    <th>Supervisor</th><th>Hours</th><th>Status</th><th>Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var item in Model.Items)
+                {
+                    var d = item.Deployment;
+
+                    <tr>
+                        <td><strong>@item.Student.FullName</strong><div class="stat-label">@item.Student.Email</div></td>
+                        <td>@item.Student.Course?.Name</td>
+                        <td>@(d?.Company?.Name ?? "-")</td>
+                        <td>@(d?.Source ?? "-")</td>
+                        <td>@(d?.Supervisor?.FullName ?? "-")</td>
+                        <td>@(d == null ? "-" : item.HoursRendered.ToString("N2") + " / " + d.RequiredHours)</td>
+                        <td>
+                            @if (d == null)
+                            {
+                                <span class="status status-pending">No company</span>
+                            }
+                            else
+                            {
+                                <span class="status status-@d.Status.ToLower()">@d.Status</span>
+                            }
+                        </td>
+                        <td>
+                            @if (d == null)
+                            {
+                                <a asp-controller="Deployments" asp-action="Create" asp-route-studentId="@item.Student.Id"
+                                   class="btn btn-sm btn-main">Deploy</a>
+                            }
+                            else
+                            {
+                                <a asp-controller="Deployments" asp-action="Edit" asp-route-id="@d.Id"
+                                   class="btn btn-sm btn-soft">Edit</a>
+                            }
+                        </td>
+                    </tr>
+                }
+                @if (!Model.Items.Any())
+                {
+                    <tr><td colspan="8" class="text-center py-4">No students found.</td></tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

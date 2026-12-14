@@ -1,0 +1,28 @@
+@{
+    ViewData["Title"] = "Reports";
+
+    var reports = new[]
+    {
+        (Key: "attendance", Name: "Attendance and Hours Rendered", Text: "Hours rendered, remaining hours, and progress of each student."),
+        (Key: "completion", Name: "OJT Completion", Text: "Who completed the required hours and who is still in progress."),
+        (Key: "companies", Name: "Verified Company List", Text: "Verified companies with open slots and MOA status."),
+        (Key: "proposals", Name: "Proposal Status", Text: "All company proposals and their decisions."),
+        (Key: "evaluations", Name: "Evaluation Summary", Text: "Final evaluation scores of the interns.")
+    };
+}
+
+<h2 class="page-title">Reports</h2>
+<p class="page-subtitle">Open a report to print it or export it to a file that Excel can open.</p>
+
+<div class="row g-4">
+    @foreach (var report in reports)
+    {
+        <div class="col-md-4">
+            <div class="neo-card h-100">
+                <h5 class="page-title">@report.Name</h5>
+                <p class="stat-label">@report.Text</p>
+                <a asp-action="Show" asp-route-type="@report.Key" class="btn btn-main">Open Report</a>
+            </div>
+        </div>
+    }
+</div>

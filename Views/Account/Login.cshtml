@@ -1,0 +1,53 @@
+@model InternTrack.ViewModels.LoginViewModel
+
+@{
+    ViewData["Title"] = "Login";
+}
+
+<div class="row justify-content-center">
+    <div class="col-12 col-sm-10 col-md-8 col-lg-6 col-xl-5">
+        <div class="neo-card auth-card">
+            <div class="auth-brand">
+                <span class="auth-brand-mark" aria-hidden="true">IT</span>
+                <span class="auth-brand-name">InternTrack</span>
+            </div>
+
+            <header class="auth-heading">
+                <h1 class="page-title">Welcome back</h1>
+                <p class="page-subtitle">Log in to manage your OJT.</p>
+            </header>
+
+            <form asp-action="Login" method="post" class="auth-form">
+                <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+
+                <div class="auth-field">
+                    <label asp-for="Email" class="form-label"></label>
+                    <input asp-for="Email" class="form-control auth-input" placeholder="student@gmail.com" autocomplete="username" />
+                    <span asp-validation-for="Email" class="text-danger"></span>
+                </div>
+
+                <div class="auth-field">
+                    <div class="auth-password-label">
+                        <label asp-for="Password" class="form-label"></label>
+                        <a asp-action="ForgotPassword" class="auth-link">Forgot password?</a>
+                    </div>
+                    <input asp-for="Password" class="form-control auth-input" autocomplete="current-password" />
+                    <span asp-validation-for="Password" class="text-danger"></span>
+                </div>
+
+                <button type="submit" class="btn btn-main auth-submit">Log In</button>
+            </form>
+
+            <div class="auth-register">
+                <span>New student?</span>
+                <a asp-action="Register" class="auth-link">Create a new student account</a>
+            </div>
+
+            <footer class="auth-footer">For authorized users only</footer>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

@@ -1,0 +1,67 @@
+@model InternTrack.ViewModels.UserFormViewModel
+
+@{
+    ViewData["Title"] = "Add User";
+}
+
+<div class="mb-4">
+    <h2 class="page-title">Add User</h2>
+    <p class="page-subtitle">Create a Coordinator, Supervisor, Student, or Administrator account.</p>
+</div>
+
+<div class="neo-card">
+    <form asp-action="CreateUser" method="post">
+        <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+
+        <div class="row g-3">
+            <div class="col-md-6">
+                <label asp-for="FullName" class="form-label"></label>
+                <input asp-for="FullName" class="form-control" />
+                <span asp-validation-for="FullName" class="text-danger"></span>
+            </div>
+            <div class="col-md-6">
+                <label asp-for="Email" class="form-label"></label>
+                <input asp-for="Email" class="form-control" />
+                <span asp-validation-for="Email" class="text-danger"></span>
+            </div>
+            <div class="col-md-6">
+                <label asp-for="Password" class="form-label"></label>
+                <input asp-for="Password" type="password" class="form-control" />
+                <span asp-validation-for="Password" class="text-danger"></span>
+            </div>
+            <div class="col-md-6">
+                <label asp-for="Role" class="form-label"></label>
+                <select asp-for="Role" class="form-select">
+                    <option value="">Select role</option>
+                    @foreach (var role in Roles.All)
+                    {
+                        <option value="@role">@role</option>
+                    }
+                </select>
+                <span asp-validation-for="Role" class="text-danger"></span>
+            </div>
+            <div class="col-md-6">
+                <label asp-for="CourseId" class="form-label">Course (for students)</label>
+                <select asp-for="CourseId" asp-items="Model.Courses" class="form-select">
+                    <option value="">-</option>
+                </select>
+                <span asp-validation-for="CourseId" class="text-danger"></span>
+            </div>
+            <div class="col-md-6">
+                <label asp-for="CompanyId" class="form-label">Company (for supervisors)</label>
+                <select asp-for="CompanyId" asp-items="Model.Companies" class="form-select">
+                    <option value="">-</option>
+                </select>
+                <span asp-validation-for="CompanyId" class="text-danger"></span>
+            </div>
+        </div>
+
+        <hr class="my-4" />
+        <button type="submit" class="btn btn-main">Save User</button>
+        <a asp-action="Users" class="btn btn-soft">Cancel</a>
+    </form>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

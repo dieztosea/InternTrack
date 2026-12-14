@@ -1,0 +1,101 @@
+@model InternTrack.ViewModels.ProposalListViewModel
+
+@{
+    ViewData["Title"] = "Company Proposals";
+    var isStudent = User.IsInRole(Roles.Student);
+}
+
+@if (isStudent)
+{
+    <partial name="_TabsFindCompany" />
+}
+else
+{
+    <partial name="_TabsPlacement" />
+}
+
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-4">
+    <div>
+        <h2 class="page-title">@(isStudent ? "My Company Proposals" : "Company Proposals")</h2>
+        <p class="page-subtitle">
+            @(isStudent ? "Submit the company you found and track its status." : "Screen the companies found by the students.")
+        </p>
+    </div>
+    @if (isStudent)
+    {
+        <a asp-action="Create" class="btn btn-main">New Proposal</a>
+    }
+</div>
+
+@if (!isStudent)
+{
+    <div class="neo-card mb-4">
+        <form asp-action="Index" method="get" class="row g-3">
+            <div class="col-md-6">
+                <input type="text" name="searchTerm" value="@Model.SearchTerm"
+                       class="form-control" placeholder="Search student, course, or company..." />
+            </div>
+            <div class="col-md-4">
+                <select name="status" class="form-select">
+                    <option value="">All statuses</option>
+                    @foreach (var s in new[] { "Pending", "Approved", "Returned", "Rejected" })
+                    {
+                        <option value="@s" selected="@(Model.Status == s)">@s</option>
+                    }
+                </select>
+            </div>
+            <div class="col-md-2 d-grid">
+                <button type="submit" class="btn btn-main">Search</button>
+            </div>
+        </form>
+    </div>
+}
+
+<div class="neo-card">
+    <div class="d-flex justify-content-between mb-3">
+        <h5 class="page-title">Proposals</h5>
+        <span class="badge-main">@Model.Proposals.Count records</span>
+    </div>
+
+    <div class="table-container">
+        <table class="table">
+            <thead>
+                <tr>
+                    @if (!isStudent) { <th>Student</th> }
+                    <th>Company</th><th>Nature of Business</th><th>Supervisor</th>
+                    <th>Status</th><th>Submitted</th><th>Remarks</th>
+                    @if (!isStudent) { <th>Action</th> }
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var p in Model.Proposals)
+                {
+                    <tr>
+                        @if (!isStudent)
+                        {
+                            <td>@p.Student?.FullName <div class="stat-label">@p.Student?.Course?.Name</div></td>
+                        }
+                        <td><strong>@p.CompanyName</strong><div class="stat-label">@p.Address</div></td>
+                        <td>@p.NatureOfBusiness</td>
+                        <td>@p.SupervisorName</td>
+                        <td><span class="status status-@p.Status.ToLower()">@p.Status</span></td>
+                        <td>@p.CreatedAt.ToString("MMM dd, yyyy")</td>
+                        <td>@(string.IsNullOrEmpty(p.Remarks) ? "-" : p.Remarks)</td>
+                        @if (!isStudent)
+                        {
+                            <td>
+                                <a asp-action="Review" asp-route-id="@p.Id" class="btn btn-sm btn-soft">
+                                    @(p.Status == "Pending" ? "Review" : "View")
+                                </a>
+                            </td>
+                        }
+                    </tr>
+                }
+                @if (!Model.Proposals.Any())
+                {
+                    <tr><td colspan="8" class="text-center py-4">No proposals found.</td></tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

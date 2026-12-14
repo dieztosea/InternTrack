@@ -1,0 +1,10 @@
+@{
+    var controller = ViewContext.RouteData.Values["controller"]?.ToString();
+}
+
+<div class="section-tabs">
+    <a asp-controller="Proposals" asp-action="Index"
+       class="@(controller == "Proposals" ? "active" : "")">Company Proposals</a>
+    <a asp-controller="Assistance" asp-action="Queue"
+       class="@(controller == "Assistance" ? "active" : "")">Help Requests</a>
+</div>

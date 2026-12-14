@@ -1,0 +1,63 @@
+@model List<InternTrack.Models.User>
+
+@{
+    ViewData["Title"] = "Users";
+}
+
+<partial name="_TabsAdmin" />
+
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-4">
+    <div>
+        <h2 class="page-title">User Accounts</h2>
+        <p class="page-subtitle">Manage accounts and roles.</p>
+    </div>
+    <a asp-action="CreateUser" class="btn btn-main">+ Add User</a>
+</div>
+
+<div class="neo-card mb-4">
+    <form asp-action="Users" method="get" class="row g-3">
+        <div class="col-md-10">
+            <input type="text" name="searchTerm" value="@ViewData["SearchTerm"]"
+                   class="form-control" placeholder="Search name, email, or role..." />
+        </div>
+        <div class="col-md-2 d-grid">
+            <button type="submit" class="btn btn-main">Search</button>
+        </div>
+    </form>
+</div>
+
+<div class="neo-card">
+    <div class="table-container">
+        <table class="table">
+            <thead>
+                <tr>
+                    <th>Name</th><th>Email</th><th>Role</th>
+                    <th>Course / Company</th><th>Status</th><th>Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var user in Model)
+                {
+                    <tr>
+                        <td>@user.FullName</td>
+                        <td>@user.Email</td>
+                        <td><span class="badge-main">@user.Role</span></td>
+                        <td>@(user.Course?.Name ?? user.Company?.Name ?? "-")</td>
+                        <td>
+                            <span class="status @(user.IsActive ? "status-active" : "status-rejected")">
+                                @(user.IsActive ? "Active" : "Inactive")
+                            </span>
+                        </td>
+                        <td>
+                            <form asp-action="ToggleActive" asp-route-id="@user.Id" method="post">
+                                <button type="submit" class="btn btn-sm btn-soft">
+                                    @(user.IsActive ? "Deactivate" : "Activate")
+                                </button>
+                            </form>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

@@ -1,0 +1,69 @@
+@model InternTrack.Models.CompanyProposal
+
+@{
+    ViewData["Title"] = "Review Proposal";
+    var isPending = Model.Status == "Pending";
+}
+
+<div class="mb-4">
+    <h2 class="page-title">Review Proposal</h2>
+    <p class="page-subtitle">Screen the company using the checklist.</p>
+</div>
+
+<div class="neo-card mb-4">
+    <div class="row g-3">
+        <div class="col-md-6"><div class="stat-label">Student</div>@Model.Student?.FullName (@Model.Student?.Course?.Name)</div>
+        <div class="col-md-6"><div class="stat-label">Status</div><span class="status status-@Model.Status.ToLower()">@Model.Status</span></div>
+        <div class="col-md-6"><div class="stat-label">Company</div>@Model.CompanyName</div>
+        <div class="col-md-6"><div class="stat-label">Nature of Business</div>@Model.NatureOfBusiness</div>
+        <div class="col-md-6"><div class="stat-label">Address</div>@Model.Address</div>
+        <div class="col-md-6"><div class="stat-label">Contact Person</div>@Model.ContactPerson</div>
+        <div class="col-md-6"><div class="stat-label">Supervisor</div>@Model.SupervisorName</div>
+        <div class="col-12"><div class="stat-label">Intended Tasks</div>@Model.IntendedTasks</div>
+    </div>
+</div>
+
+@if (isPending)
+{
+    <div class="neo-card">
+        <form asp-action="Review" asp-route-id="@Model.Id" method="post">
+            <h5 class="page-title">Checklist</h5>
+
+            <div class="form-check">
+                <input type="checkbox" class="form-check-input" id="IsLegitimate" name="IsLegitimate" value="true" />
+                <label class="form-check-label" for="IsLegitimate">The company is legitimate</label>
+            </div>
+            <div class="form-check">
+                <input type="checkbox" class="form-check-input" id="IsRelevant" name="IsRelevant" value="true" />
+                <label class="form-check-label" for="IsRelevant">The work is relevant to the student's program</label>
+            </div>
+            <div class="form-check mb-3">
+                <input type="checkbox" class="form-check-input" id="HasSupervisor" name="HasSupervisor" value="true" />
+                <label class="form-check-label" for="HasSupervisor">A supervisor is available</label>
+            </div>
+
+            <label class="form-label">Remarks (required when returning or rejecting)</label>
+            <textarea name="Remarks" rows="3" class="form-control"></textarea>
+
+            <hr class="my-4" />
+            <div class="proposal-review-actions">
+                <div class="proposal-review-primary-actions">
+                    <button type="submit" name="Decision" value="Approve" class="btn btn-main">Approve</button>
+                    <button type="submit" name="Decision" value="Return" class="btn btn-soft">Return with Remarks</button>
+                </div>
+                <div class="proposal-review-secondary-actions">
+                    <button type="submit" name="Decision" value="Reject" class="btn btn-outline-danger">Reject</button>
+                    <a asp-action="Index" class="btn btn-soft">Cancel</a>
+                </div>
+            </div>
+        </form>
+    </div>
+}
+else
+{
+    <div class="neo-card">
+        <h5 class="page-title">Decision</h5>
+        <p>Remarks: @(string.IsNullOrEmpty(Model.Remarks) ? "-" : Model.Remarks)</p>
+        <a asp-action="Index" class="btn btn-soft">Back</a>
+    </div>
+}

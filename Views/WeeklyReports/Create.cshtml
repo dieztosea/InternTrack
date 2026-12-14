@@ -1,0 +1,37 @@
+@model InternTrack.ViewModels.WeeklyReportFormViewModel
+
+@{
+    ViewData["Title"] = "New Weekly Report";
+}
+
+<div class="mb-4">
+    <h2 class="page-title">New Weekly Report</h2>
+    <p class="page-subtitle">Describe what you did this week. Submitting again for the same week replaces the old report.</p>
+</div>
+
+<div class="neo-card">
+    <form asp-action="Create" method="post">
+        <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+
+        <div class="row g-3">
+            <div class="col-md-4">
+                <label asp-for="WeekStart" class="form-label"></label>
+                <input asp-for="WeekStart" type="date" class="form-control" />
+                <span asp-validation-for="WeekStart" class="text-danger"></span>
+            </div>
+            <div class="col-12">
+                <label asp-for="Activities" class="form-label"></label>
+                <textarea asp-for="Activities" rows="6" class="form-control"></textarea>
+                <span asp-validation-for="Activities" class="text-danger"></span>
+            </div>
+        </div>
+
+        <hr class="my-4" />
+        <button type="submit" class="btn btn-main">Submit Report</button>
+        <a asp-action="Index" class="btn btn-soft">Cancel</a>
+    </form>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

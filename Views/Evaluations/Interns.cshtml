@@ -1,0 +1,55 @@
+@model List<InternTrack.ViewModels.AttendanceSummaryViewModel>
+
+@{
+    ViewData["Title"] = "Evaluate Interns";
+    var evaluations = (List<InternTrack.Models.Evaluation>)ViewData["Evaluations"]!;
+}
+
+<h2 class="page-title">Evaluate Interns</h2>
+<p class="page-subtitle">Evaluate your interns using the template assigned to their program or company.</p>
+
+<div class="neo-card mb-4">
+    <table class="table">
+        <thead><tr><th>Intern</th><th>Company</th><th>Hours</th><th>Latest Score</th><th>Action</th></tr></thead>
+        <tbody>
+            @foreach (var i in Model)
+            {
+                var latest = evaluations.FirstOrDefault(e => e.DeploymentId == i.Deployment.Id);
+
+                <tr>
+                    <td>@i.Deployment.Student?.FullName</td>
+                    <td>@i.Deployment.Company?.Name</td>
+                    <td>@i.TotalHours.ToString("N2") / @i.Deployment.RequiredHours</td>
+                    <td>@(latest == null ? "-" : latest.TotalScore.ToString("N2") + "%")</td>
+                    <td><a asp-action="Evaluate" asp-route-id="@i.Deployment.Id" class="btn btn-sm btn-main">Evaluate</a></td>
+                </tr>
+            }
+            @if (!Model.Any())
+            {
+                <tr><td colspan="5" class="text-center py-4">No interns assigned to you yet.</td></tr>
+            }
+        </tbody>
+    </table>
+</div>
+
+<div class="neo-card">
+    <h5 class="page-title">Evaluation History</h5>
+    <table class="table">
+        <thead><tr><th>Intern</th><th>Template</th><th>Score</th><th>Date</th></tr></thead>
+        <tbody>
+            @foreach (var e in evaluations)
+            {
+                <tr>
+                    <td>@e.Deployment?.Student?.FullName</td>
+                    <td>@e.Template?.Name</td>
+                    <td><span class="badge-main">@e.TotalScore.ToString("N2")%</span></td>
+                    <td>@e.CreatedAt.ToString("MMM dd, yyyy")</td>
+                </tr>
+            }
+            @if (!evaluations.Any())
+            {
+                <tr><td colspan="4" class="text-center py-3">No evaluations yet.</td></tr>
+            }
+        </tbody>
+    </table>
+</div>

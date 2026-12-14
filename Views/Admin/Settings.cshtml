@@ -1,0 +1,27 @@
+@{
+    ViewData["Title"] = "Attendance Rules";
+}
+
+<h2 class="page-title">Attendance Rules</h2>
+<p class="page-subtitle">These rules are used by the automatic attendance.</p>
+
+<div class="neo-card">
+    <form asp-action="Settings" method="post">
+        <div class="row g-3">
+            <div class="col-md-6">
+                <label class="form-label">Maximum hours counted per session</label>
+                <input type="number" name="maxHoursPerSession" min="1" max="24"
+                       value="@ViewData["MaxHours"]" class="form-control" />
+                <div class="form-text-small">A session never counts more than this, even if the student stays logged in longer.</div>
+            </div>
+            <div class="col-md-6">
+                <label class="form-label">Automatic logout after (hours)</label>
+                <input type="number" name="autoLogoutAfterHours" min="1" max="24"
+                       value="@ViewData["AutoLogout"]" class="form-control" />
+                <div class="form-text-small">A session that stays open this long is closed by the system.</div>
+            </div>
+        </div>
+        <hr class="my-4" />
+        <button type="submit" class="btn btn-main">Save Rules</button>
+    </form>
+</div>

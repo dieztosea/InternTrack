@@ -1,0 +1,68 @@
+@model InternTrack.Models.AssistanceRequest
+
+@{
+    ViewData["Title"] = "Recommend Companies";
+    var companies = (List<InternTrack.Models.Company>)ViewData["Companies"]!;
+}
+
+<partial name="_TabsPlacement" />
+
+<div class="mb-4">
+    <h2 class="page-title">Recommend Companies</h2>
+    <p class="page-subtitle">
+        For <strong>@Model.Student?.FullName</strong> (@Model.Student?.Course?.Name).
+        Notes: @(string.IsNullOrEmpty(Model.Notes) ? "-" : Model.Notes)
+    </p>
+</div>
+
+<div class="neo-card mb-4">
+    <form asp-action="Recommend" asp-route-id="@Model.Id" method="get" class="row g-3">
+        <div class="col-md-10">
+            <input type="text" name="searchTerm" value="@ViewData["SearchTerm"]"
+                   class="form-control" placeholder="Search by location, field, or technology..." />
+        </div>
+        <div class="col-md-2 d-grid">
+            <button type="submit" class="btn btn-main">Search</button>
+        </div>
+    </form>
+</div>
+
+<div class="neo-card mb-4">
+    <h5 class="page-title">Verified Companies with Open Slots</h5>
+    <div class="table-container">
+        <table class="table">
+            <thead><tr><th>Company</th><th>Address</th><th>Field</th><th>Skills</th><th>Slots</th><th>Action</th></tr></thead>
+            <tbody>
+                @foreach (var c in companies)
+                {
+                    var alreadyRecommended = Model.Recommendations.Any(r => r.CompanyId == c.Id);
+
+                    <tr>
+                        <td><strong>@c.Name</strong></td>
+                        <td>@c.Address</td>
+                        <td>@c.NatureOfBusiness</td>
+                        <td>@c.Technologies</td>
+                        <td>@c.OpenSlots</td>
+                        <td>
+                            @if (alreadyRecommended)
+                            {
+                                <span class="status status-recommended">Recommended</span>
+                            }
+                            else
+                            {
+                                <form asp-action="Recommend" asp-route-id="@Model.Id" method="post">
+                                    <input type="hidden" name="companyId" value="@c.Id" />
+                                    <button type="submit" class="btn btn-sm btn-main">Recommend</button>
+                                </form>
+                            }
+                        </td>
+                    </tr>
+                }
+                @if (!companies.Any())
+                {
+                    <tr><td colspan="6" class="text-center py-4">No verified companies with open slots found.</td></tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

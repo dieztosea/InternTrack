@@ -1,0 +1,74 @@
+@model InternTrack.Models.Company
+
+@{
+    ViewData["Title"] = Model.Name;
+    var moas = (List<InternTrack.Models.Moa>)ViewData["Moas"]!;
+}
+
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-4">
+    <div>
+        <h2 class="page-title">@Model.Name</h2>
+        <p class="page-subtitle">@Model.NatureOfBusiness &middot; @Model.Address</p>
+    </div>
+    <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-main">Edit Company</a>
+</div>
+
+<div class="neo-card mb-4">
+    <div class="row g-3">
+        <div class="col-md-4"><div class="stat-label">Contact Person</div>@Model.ContactPerson</div>
+        <div class="col-md-4"><div class="stat-label">Skills / Technologies</div>@(string.IsNullOrEmpty(Model.Technologies) ? "-" : Model.Technologies)</div>
+        <div class="col-md-2"><div class="stat-label">Open Slots</div>@Model.OpenSlots</div>
+        <div class="col-md-2"><div class="stat-label">Verified</div>@(Model.IsVerified ? "Yes" : "No")</div>
+    </div>
+</div>
+
+<div class="neo-card mb-4">
+    <h5 class="page-title">Memorandum of Agreement (MOA)</h5>
+    <p class="stat-label">An MOA without dates is <em>In Process</em>. It becomes <em>Expiring</em> 60 days before the end date.</p>
+
+    @foreach (var moa in moas)
+    {
+        <form asp-action="UpdateMoa" method="post" class="row g-2 align-items-end mb-3">
+            <input type="hidden" name="id" value="@moa.Id" />
+            <input type="hidden" name="companyId" value="@Model.Id" />
+            <div class="col-md-2">
+                <label class="form-label">Start</label>
+                <input type="date" name="startDate" value="@(moa.StartDate?.ToString("yyyy-MM-dd"))" class="form-control" />
+            </div>
+            <div class="col-md-2">
+                <label class="form-label">End</label>
+                <input type="date" name="endDate" value="@(moa.EndDate?.ToString("yyyy-MM-dd"))" class="form-control" />
+            </div>
+            <div class="col-md-4">
+                <label class="form-label">Notes</label>
+                <input type="text" name="notes" value="@moa.Notes" maxlength="300" class="form-control" />
+            </div>
+            <div class="col-md-2">
+                <span class="status status-@moa.Status.ToLower().Replace(" ", "-")">@moa.Status</span>
+            </div>
+            <div class="col-md-2 d-flex gap-1">
+                <button type="submit" class="btn btn-sm btn-soft">Save</button>
+                <button type="submit" formaction="@Url.Action("DeleteMoa")" formnovalidate
+                        class="btn btn-sm btn-outline-danger"
+                        onclick="return confirm('Delete this MOA?');">Delete</button>
+            </div>
+        </form>
+    }
+
+    @if (!moas.Any())
+    {
+        <p class="stat-label">No MOA yet.</p>
+    }
+
+    <hr />
+    <h6 class="page-title">Add MOA</h6>
+    <form asp-action="AddMoa" method="post" class="row g-2 align-items-end">
+        <input type="hidden" name="companyId" value="@Model.Id" />
+        <div class="col-md-2"><label class="form-label">Start</label><input type="date" name="startDate" class="form-control" /></div>
+        <div class="col-md-2"><label class="form-label">End</label><input type="date" name="endDate" class="form-control" /></div>
+        <div class="col-md-6"><label class="form-label">Notes</label><input type="text" name="notes" maxlength="300" class="form-control" /></div>
+        <div class="col-md-2 d-grid"><button type="submit" class="btn btn-main">Add MOA</button></div>
+    </form>
+</div>
+
+<a asp-action="Index" class="btn btn-soft">Back to the directory</a>

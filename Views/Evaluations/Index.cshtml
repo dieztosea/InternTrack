@@ -1,0 +1,54 @@
+@model List<InternTrack.Models.EvaluationTemplate>
+
+@{
+    ViewData["Title"] = "Evaluation Templates";
+    var courses = (List<SelectListItem>)ViewData["Courses"]!;
+        var companies = (List<SelectListItem>)ViewData["Companies"]!;
+            }
+
+            <h2 class="page-title">Evaluation Templates</h2>
+            <p class="page-subtitle">Create evaluation forms and assign them by program or by company.</p>
+
+            <div class="neo-card mb-4">
+                <form asp-action="CreateTemplate" method="post" class="row g-3 align-items-end">
+                    <div class="col-md-4">
+                        <label class="form-label">Template name</label>
+                        <input type="text" name="name" maxlength="100" class="form-control" />
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label">Program (optional)</label>
+                        <select name="courseId" asp-items="courses" class="form-select"><option value="">All programs</option></select>
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label">Company (optional)</label>
+                        <select name="companyId" asp-items="companies" class="form-select"><option value="">All companies</option></select>
+                    </div>
+                    <div class="col-md-2 d-grid">
+                        <button type="submit" class="btn btn-main">Create</button>
+                    </div>
+                </form>
+            </div>
+
+            <div class="neo-card">
+                <div class="table-container">
+                    <table class="table">
+                        <thead><tr><th>Template</th><th>Assigned To</th><th>Criteria</th><th>Total Weight</th><th>Action</th></tr></thead>
+                        <tbody>
+                            @foreach (var t in Model)
+                            {
+                                <tr>
+                                    <td><strong>@t.Name</strong></td>
+                                    <td>
+                                        @if (t.Company != null) { <span>Company: @t.Company.Name</span> }
+                                        else if (t.Course != null) { <span>Program: @t.Course.Name</span> }
+                                        else { <span class="badge-main">Default</span> }
+                                    </td>
+                                    <td>@t.Criteria.Count</td>
+                                    <td>@t.Criteria.Sum(c => c.Weight)</td>
+                                    <td><a asp-action="Edit" asp-route-id="@t.Id" class="btn btn-sm btn-soft">Edit</a></td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>

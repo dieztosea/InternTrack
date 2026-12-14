@@ -1,0 +1,38 @@
+@model List<InternTrack.Models.Course>
+
+@{
+    ViewData["Title"] = "Courses";
+}
+
+<h2 class="page-title mb-4">Courses</h2>
+
+<div class="neo-card mb-4">
+    <form asp-action="AddCourse" method="post" class="row g-3">
+        <div class="col-md-10">
+            <input type="text" name="name" class="form-control" maxlength="50" placeholder="New course" />
+        </div>
+        <div class="col-md-2 d-grid">
+            <button type="submit" class="btn btn-main">Add Course</button>
+        </div>
+    </form>
+</div>
+
+<div class="neo-card">
+    <table class="table">
+        <thead><tr><th>Course</th><th class="text-end">Action</th></tr></thead>
+        <tbody>
+            @foreach (var course in Model)
+            {
+                <tr>
+                    <td>@course.Name</td>
+                    <td class="text-end">
+                        <form asp-action="DeleteCourse" asp-route-id="@course.Id" method="post"
+                              onsubmit="return confirm('Delete this course?');">
+                            <button type="submit" class="btn btn-sm btn-outline-danger">Delete</button>
+                        </form>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>

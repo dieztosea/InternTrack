@@ -1,0 +1,74 @@
+@model List<InternTrack.Models.Company>
+
+@{
+    ViewData["Title"] = "Company Directory";
+}
+
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-4">
+    <div>
+        <h2 class="page-title">Company Directory</h2>
+        <p class="page-subtitle">Verified partner companies and their agreements.</p>
+    </div>
+    <a asp-action="Create" class="btn btn-main">+ Add Company</a>
+</div>
+
+<div class="neo-card mb-4">
+    <form asp-action="Index" method="get" class="row g-3 align-items-center">
+        <div class="col-md-7">
+            <input type="text" name="searchTerm" value="@ViewData["SearchTerm"]"
+                   class="form-control" placeholder="Search name, location, field, or technology..." />
+        </div>
+        <div class="col-md-3">
+            <div class="form-check">
+                <input type="checkbox" class="form-check-input" id="verifiedOnly" name="verifiedOnly"
+                       value="true" checked="@((bool)ViewData["VerifiedOnly"]!)" />
+                <label class="form-check-label" for="verifiedOnly">Verified only</label>
+            </div>
+        </div>
+        <div class="col-md-2 d-grid">
+            <button type="submit" class="btn btn-main">Search</button>
+        </div>
+    </form>
+</div>
+
+<div class="neo-card">
+    <div class="d-flex justify-content-between mb-3">
+        <h5 class="page-title">Companies</h5>
+        <span class="badge-main">@Model.Count records</span>
+    </div>
+
+    <div class="table-container">
+        <table class="table">
+            <thead>
+                <tr><th>Company</th><th>Address</th><th>Field</th><th>Technologies</th><th>Slots</th><th>Verified</th><th class="company-actions-column">Action</th></tr>
+            </thead>
+            <tbody>
+                @foreach (var c in Model)
+                {
+                    <tr>
+                        <td><strong>@c.Name</strong><div class="stat-label">@c.ContactPerson</div></td>
+                        <td>@c.Address</td>
+                        <td>@c.NatureOfBusiness</td>
+                        <td>@c.Technologies</td>
+                        <td>@c.OpenSlots</td>
+                        <td><span class="status @(c.IsVerified ? "status-approved" : "status-pending")">@(c.IsVerified ? "Verified" : "Not verified")</span></td>
+                        <td>
+                            <div class="company-actions">
+                                <a asp-action="Details" asp-route-id="@c.Id" class="btn btn-sm btn-soft">Details</a>
+                                <a asp-action="Edit" asp-route-id="@c.Id" class="btn btn-sm btn-soft">Edit</a>
+                                <form asp-action="Delete" asp-route-id="@c.Id" method="post"
+                                      onsubmit="return confirm('Delete this company?');">
+                                    <button type="submit" class="btn btn-sm btn-outline-danger">Delete</button>
+                                </form>
+                            </div>
+                        </td>
+                    </tr>
+                }
+                @if (!Model.Any())
+                {
+                    <tr><td colspan="7" class="text-center py-4">No companies found.</td></tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

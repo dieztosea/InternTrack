@@ -1,0 +1,80 @@
+@model InternTrack.ViewModels.DeploymentFormViewModel
+
+@{
+    var isEdit = Model.Id != 0;
+    ViewData["Title"] = isEdit ? "Edit Deployment" : "Deploy Student";
+}
+
+<div class="mb-4">
+    <h2 class="page-title">@ViewData["Title"]</h2>
+    <p class="page-subtitle">@(isEdit ? "Update this student's placement details." : "Assign a company and placement details to this student.")</p>
+</div>
+
+<div class="neo-card">
+    <form asp-action="@(isEdit ? "Edit" : "Create")" asp-route-id="@(isEdit ? Model.Id : null)" method="post">
+        <input asp-for="Id" type="hidden" />
+        <input asp-for="StudentId" type="hidden" />
+        <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+
+        <div class="row g-3">
+            <div class="col-md-6">
+                <label asp-for="StudentName" class="form-label"></label>
+                <input asp-for="StudentName" class="form-control" readonly />
+            </div>
+            <div class="col-md-6">
+                <label asp-for="CompanyId" class="form-label"></label>
+                <select asp-for="CompanyId" asp-items="Model.Companies" class="form-select">
+                    <option value="">Select a company</option>
+                </select>
+                <span asp-validation-for="CompanyId" class="text-danger"></span>
+            </div>
+            <div class="col-md-6">
+                <label asp-for="SupervisorId" class="form-label"></label>
+                <select asp-for="SupervisorId" asp-items="Model.Supervisors" class="form-select">
+                    <option value="">No supervisor assigned</option>
+                </select>
+                <span asp-validation-for="SupervisorId" class="text-danger"></span>
+            </div>
+            <div class="col-md-6">
+                <label asp-for="RequiredHours" class="form-label"></label>
+                <input asp-for="RequiredHours" type="number" min="1" max="2000" class="form-control" />
+                <span asp-validation-for="RequiredHours" class="text-danger"></span>
+            </div>
+            <div class="col-md-6">
+                <label asp-for="StartDate" class="form-label"></label>
+                <input asp-for="StartDate" type="date" class="form-control" />
+                <span asp-validation-for="StartDate" class="text-danger"></span>
+            </div>
+            @if (isEdit)
+            {
+                <div class="col-md-6">
+                    <label asp-for="Status" class="form-label"></label>
+                    <select asp-for="Status" class="form-select">
+                        <option value="Active">Active</option>
+                        <option value="Completed">Completed</option>
+                    </select>
+                    <span asp-validation-for="Status" class="text-danger"></span>
+                </div>
+            }
+            else
+            {
+                <div class="col-md-6">
+                    <label asp-for="Source" class="form-label"></label>
+                    <select asp-for="Source" class="form-select">
+                        <option value="Student-found">Student-found</option>
+                        <option value="Recommended">Recommended</option>
+                    </select>
+                    <span asp-validation-for="Source" class="text-danger"></span>
+                </div>
+            }
+        </div>
+
+        <hr class="my-4" />
+        <button type="submit" class="btn btn-main">@(isEdit ? "Update Deployment" : "Deploy Student")</button>
+        <a asp-controller="Students" asp-action="Index" class="btn btn-soft">Cancel</a>
+    </form>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

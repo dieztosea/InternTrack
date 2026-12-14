@@ -1,0 +1,12 @@
+@{
+    var action = ViewContext.RouteData.Values["action"]?.ToString() ?? "";
+}
+
+<div class="section-tabs">
+    <a asp-controller="Admin" asp-action="Users"
+       class="@(action == "Users" || action == "CreateUser" ? "active" : "")">Users</a>
+    <a asp-controller="Admin" asp-action="Courses"
+       class="@(action == "Courses" ? "active" : "")">Courses</a>
+    <a asp-controller="Admin" asp-action="Settings"
+       class="@(action == "Settings" ? "active" : "")">Attendance Rules</a>
+</div>

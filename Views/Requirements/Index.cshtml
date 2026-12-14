@@ -1,0 +1,122 @@
+@model List<InternTrack.Models.StudentRequirement>
+
+@{
+    ViewData["Title"] = "Requirements";
+    var isStudent = User.IsInRole(Roles.Student);
+}
+
+@if (isStudent)
+{
+    <h2 class="page-title">My Requirements</h2>
+    <p class="page-subtitle">Upload your pre-deployment documents (PDF, JPG, PNG, DOC, DOCX, up to 5 MB).</p>
+
+    <div class="row g-4">
+        @foreach (var name in RequirementTypes.All)
+        {
+            var requirement = Model.FirstOrDefault(r => r.RequirementName == name);
+
+            <div class="col-md-4">
+                <div class="neo-card h-100">
+                    <h5 class="page-title">@name</h5>
+
+                    @if (requirement != null)
+                    {
+                        <span class="status status-@requirement.Status.ToLower()">@requirement.Status</span>
+                        <div class="stat-label mt-2">
+                            <a asp-action="Download" asp-route-id="@requirement.Id">@requirement.OriginalFileName</a>
+                        </div>
+                        @if (!string.IsNullOrEmpty(requirement.Remarks))
+                        {
+                            <div class="stat-label">Remarks: @requirement.Remarks</div>
+                        }
+                    }
+                    else
+                    {
+                        <span class="status">Not submitted</span>
+                    }
+
+                    @if (requirement == null || requirement.Status != "Approved")
+                    {
+                        <form asp-action="Upload" method="post" enctype="multipart/form-data" class="mt-3">
+                            <input type="hidden" name="requirementName" value="@name" />
+                            <input type="file" name="file" class="form-control mb-2"
+                                   accept=".pdf,.jpg,.jpeg,.png,.doc,.docx" />
+                            <button type="submit" class="btn btn-sm btn-main">
+                                @(requirement == null ? "Upload" : "Upload Again")
+                            </button>
+                        </form>
+                    }
+                </div>
+            </div>
+        }
+    </div>
+}
+else
+{
+    <h2 class="page-title">Requirements</h2>
+    <p class="page-subtitle">Review the documents submitted by the students.</p>
+
+    <div class="neo-card mb-4">
+        <form asp-action="Index" method="get" class="row g-3">
+            <div class="col-md-6">
+                <input type="text" name="searchTerm" value="@ViewData["SearchTerm"]"
+                       class="form-control" placeholder="Search student or document..." />
+            </div>
+            <div class="col-md-4">
+                <select name="status" class="form-select">
+                    <option value="">All statuses</option>
+                    @foreach (var s in new[] { "Pending", "Approved", "Returned" })
+                    {
+                        <option value="@s" selected="@((string?)ViewData["Status"] == s)">@s</option>
+                    }
+                </select>
+            </div>
+            <div class="col-md-2 d-grid">
+                <button type="submit" class="btn btn-main">Search</button>
+            </div>
+        </form>
+    </div>
+
+    <div class="neo-card">
+        <div class="table-container">
+            <table class="table">
+                <thead>
+                    <tr><th>Student</th><th>Document</th><th>File</th><th>Status</th><th>Uploaded</th><th>Review</th></tr>
+                </thead>
+                <tbody>
+                    @foreach (var r in Model)
+                    {
+                        <tr>
+                            <td>@r.Student?.FullName <div class="stat-label">@r.Student?.Course?.Name</div></td>
+                            <td>@r.RequirementName</td>
+                            <td><a asp-action="Download" asp-route-id="@r.Id">@r.OriginalFileName</a></td>
+                            <td>
+                                <span class="status status-@r.Status.ToLower()">@r.Status</span>
+                                @if (!string.IsNullOrEmpty(r.Remarks))
+                                {
+                                    <div class="stat-label">@r.Remarks</div>
+                                }
+                            </td>
+                            <td>@r.UploadedAt.ToString("MMM dd, yyyy")</td>
+                            <td>
+                                @if (r.Status == "Pending")
+                                {
+                                    <form asp-action="Review" asp-route-id="@r.Id" method="post" class="d-flex gap-1">
+                                        <input type="text" name="remarks" class="form-control form-control-sm"
+                                               placeholder="Remarks (needed to return)" />
+                                        <button type="submit" name="decision" value="Approve" class="btn btn-sm btn-main">Approve</button>
+                                        <button type="submit" name="decision" value="Return" class="btn btn-sm btn-soft">Return</button>
+                                    </form>
+                                }
+                            </td>
+                        </tr>
+                    }
+                    @if (!Model.Any())
+                    {
+                        <tr><td colspan="6" class="text-center py-4">No documents found.</td></tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+}

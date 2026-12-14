@@ -1,0 +1,62 @@
+@model List<InternTrack.Models.WeeklyReport>
+
+@{
+    ViewData["Title"] = "Weekly Reports";
+    var isStudent = User.IsInRole(Roles.Student);
+}
+
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-4">
+    <div>
+        <h2 class="page-title">Weekly Reports</h2>
+        <p class="page-subtitle">Weekly accomplishment reports of the interns.</p>
+    </div>
+    @if (isStudent)
+    {
+        <a asp-action="Create" class="btn btn-main">+ New Report</a>
+    }
+</div>
+
+<div class="neo-card">
+    <div class="table-container">
+        <table class="table">
+            <thead>
+                <tr>
+                    <th>Week Of</th>
+                    @if (!isStudent) { <th>Intern</th> }
+                    <th>Activities</th><th>Status</th><th>Remarks</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var r in Model)
+                {
+                    <tr>
+                        <td>@r.WeekStart.ToString("MMM dd, yyyy")</td>
+                        @if (!isStudent)
+                        {
+                            <td>@r.Deployment?.Student?.FullName <div class="stat-label">@r.Deployment?.Company?.Name</div></td>
+                        }
+                        <td style="max-width: 380px; white-space: normal;">@r.Activities</td>
+                        <td><span class="status status-@r.Status.ToLower()">@r.Status</span></td>
+                        <td>
+                            @if (!isStudent && r.Status == "Submitted")
+                            {
+                                <form asp-action="Review" asp-route-id="@r.Id" method="post" class="d-flex gap-1">
+                                    <input type="text" name="remarks" class="form-control form-control-sm" placeholder="Remarks" />
+                                    <button type="submit" class="btn btn-sm btn-main">Reviewed</button>
+                                </form>
+                            }
+                            else
+                            {
+                                @(string.IsNullOrEmpty(r.ReviewerRemarks) ? "-" : r.ReviewerRemarks)
+                            }
+                        </td>
+                    </tr>
+                }
+                @if (!Model.Any())
+                {
+                    <tr><td colspan="5" class="text-center py-4">No weekly reports yet.</td></tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

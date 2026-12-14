@@ -1,0 +1,62 @@
+@model InternTrack.ViewModels.ProposalFormViewModel
+
+@{
+    ViewData["Title"] = "Propose a Company";
+}
+
+<partial name="_TabsFindCompany" />
+
+<div class="mb-4">
+    <h2 class="page-title">Propose a Company</h2>
+    <p class="page-subtitle">
+        Tell us about the company you found. Cannot find one?
+        <a asp-controller="Assistance" asp-action="Index">Ask the OJT Coordinator for help.</a>
+    </p>
+</div>
+
+<div class="neo-card">
+    <form asp-action="Create" method="post">
+        <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+
+        <div class="row g-3">
+            <div class="col-md-6">
+                <label asp-for="CompanyName" class="form-label"></label>
+                <input asp-for="CompanyName" class="form-control" />
+                <span asp-validation-for="CompanyName" class="text-danger"></span>
+            </div>
+            <div class="col-md-6">
+                <label asp-for="NatureOfBusiness" class="form-label"></label>
+                <input asp-for="NatureOfBusiness" class="form-control" placeholder="e.g. Software development" />
+                <span asp-validation-for="NatureOfBusiness" class="text-danger"></span>
+            </div>
+            <div class="col-12">
+                <label asp-for="Address" class="form-label"></label>
+                <input asp-for="Address" class="form-control" />
+                <span asp-validation-for="Address" class="text-danger"></span>
+            </div>
+            <div class="col-md-6">
+                <label asp-for="ContactPerson" class="form-label"></label>
+                <input asp-for="ContactPerson" class="form-control" />
+                <span asp-validation-for="ContactPerson" class="text-danger"></span>
+            </div>
+            <div class="col-md-6">
+                <label asp-for="SupervisorName" class="form-label"></label>
+                <input asp-for="SupervisorName" class="form-control" />
+                <span asp-validation-for="SupervisorName" class="text-danger"></span>
+            </div>
+            <div class="col-12">
+                <label asp-for="IntendedTasks" class="form-label"></label>
+                <textarea asp-for="IntendedTasks" rows="3" class="form-control"></textarea>
+                <span asp-validation-for="IntendedTasks" class="text-danger"></span>
+            </div>
+        </div>
+
+        <hr class="my-4" />
+        <button type="submit" class="btn btn-main">Submit Proposal</button>
+        <a asp-action="Index" class="btn btn-soft">Cancel</a>
+    </form>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

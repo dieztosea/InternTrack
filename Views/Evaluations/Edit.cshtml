@@ -1,0 +1,86 @@
+@model InternTrack.Models.EvaluationTemplate
+
+@{
+    ViewData["Title"] = "Edit Template";
+    var courses = (List<SelectListItem>)ViewData["Courses"]!;
+    var companies = (List<SelectListItem>)ViewData["Companies"]!;
+}
+
+<h2 class="page-title">Edit Template</h2>
+<p class="page-subtitle">Add the criteria. Each criterion has a weight and a rating scale from 1 up to a highest rating.</p>
+
+<div class="neo-card mb-4">
+    <form asp-action="UpdateTemplate" asp-route-id="@Model.Id" method="post" class="row g-3 align-items-end">
+        <div class="col-md-4">
+            <label class="form-label">Template name</label>
+            <input type="text" name="name" value="@Model.Name" maxlength="100" class="form-control" />
+        </div>
+        <div class="col-md-3">
+            <label class="form-label">Program</label>
+            <select name="courseId" class="form-select">
+                <option value="">All programs</option>
+                @foreach (var item in courses)
+                {
+                    <option value="@item.Value" selected="@(item.Value == Model.CourseId?.ToString())">@item.Text</option>
+                }
+            </select>
+        </div>
+        <div class="col-md-3">
+            <label class="form-label">Company</label>
+            <select name="companyId" class="form-select">
+                <option value="">All companies</option>
+                @foreach (var item in companies)
+                {
+                    <option value="@item.Value" selected="@(item.Value == Model.CompanyId?.ToString())">@item.Text</option>
+                }
+            </select>
+        </div>
+        <div class="col-md-2 d-grid">
+            <button type="submit" class="btn btn-main">Save</button>
+        </div>
+    </form>
+</div>
+
+<div class="neo-card mb-4">
+    <h5 class="page-title">Criteria</h5>
+    <p class="stat-label">Total weight: <strong>@Model.Criteria.Sum(c => c.Weight)</strong>. The weights do not have to add up to 100, because the final score is computed as a percentage.</p>
+
+    <table class="table">
+        <thead><tr><th>Criterion</th><th>Weight</th><th>Rating Scale</th><th class="text-end">Action</th></tr></thead>
+        <tbody>
+            @foreach (var c in Model.Criteria)
+            {
+                <tr>
+                    <td>@c.Name</td>
+                    <td>@c.Weight</td>
+                    <td>1 to @c.MaxRating</td>
+                    <td class="text-end">
+                        <form asp-action="DeleteCriterion" asp-route-id="@c.Id" asp-route-templateId="@Model.Id" method="post"
+                              onsubmit="return confirm('Delete this criterion?');">
+                            <button type="submit" class="btn btn-sm btn-outline-danger">Delete</button>
+                        </form>
+                    </td>
+                </tr>
+            }
+            @if (!Model.Criteria.Any())
+            {
+                <tr><td colspan="4" class="text-center py-3">No criteria yet.</td></tr>
+            }
+        </tbody>
+    </table>
+
+    <hr />
+    <form asp-action="AddCriterion" method="post" class="row g-3 align-items-end">
+        <input type="hidden" name="templateId" value="@Model.Id" />
+        <div class="col-md-5"><label class="form-label">Criterion</label><input type="text" name="name" maxlength="100" class="form-control" /></div>
+        <div class="col-md-3"><label class="form-label">Weight (1 - 100)</label><input type="number" name="weight" min="1" max="100" value="20" class="form-control" /></div>
+        <div class="col-md-2"><label class="form-label">Highest rating</label><input type="number" name="maxRating" min="2" max="10" value="5" class="form-control" /></div>
+        <div class="col-md-2 d-grid"><button type="submit" class="btn btn-main">Add</button></div>
+    </form>
+</div>
+
+<form asp-action="DeleteTemplate" asp-route-id="@Model.Id" method="post" class="d-inline"
+      onsubmit="return confirm('Delete this template?');">
+    <button type="submit" class="btn btn-outline-danger">Delete Template</button>
+</form>
+<a asp-action="Index" class="btn btn-soft">Back</a>
